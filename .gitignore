@@ -1,0 +1,14 @@
+# Fichiers locaux de développement (ancien prototype React/Vite)
+parcmetre-dev.log
+parcmetre-dev.pid
+
+# Configuration éditeur (contient des chemins absolus de la machine)
+.vscode/
+
+# Documents fournis par le client / mock-ups (hors dépôt)
+.cloud-attachments/
+.freebuff/
+
+# Divers système
+Thumbs.db
+desktop.ini
