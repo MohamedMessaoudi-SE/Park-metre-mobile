@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../i18n/traductions.dart';
 import '../models/config_parcmetre.dart';
+import '../models/donnees_parcmetre.dart';
 import '../models/session.dart';
 import '../state/magasin_parcmetre.dart';
 import '../state/scope.dart';
@@ -289,7 +290,11 @@ class _EcranClientState extends State<EcranClient> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Viseur(config: config, accepte: accepte),
+              _Viseur(
+                config: config,
+                accepte: accepte,
+                stock: magasin.donnees.stockTickets,
+              ),
               const SizedBox(height: 12),
               _Afficheur(
                 session: session,
@@ -418,14 +423,22 @@ class _EcranClientState extends State<EcranClient> {
 // -----------------------------------------------------------------------------
 
 class _Viseur extends StatelessWidget {
-  const _Viseur({required this.config, required this.accepte});
+  const _Viseur({
+    required this.config,
+    required this.accepte,
+    required this.stock,
+  });
 
   final ConfigParcmetre config;
   final bool accepte;
 
+  /// Tickets restant sur la bobine (compteur affiché au client).
+  final int stock;
+
   @override
   Widget build(BuildContext context) {
     final tr = Trad.of(context);
+    final stockFaible = stock <= 50;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
@@ -481,6 +494,29 @@ class _Viseur extends StatelessWidget {
           Text(
             'IP ${config.adresseIp}',
             style: const TextStyle(fontSize: 11, color: Colors.white38),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(
+                Icons.confirmation_number_outlined,
+                size: 14,
+                color: stockFaible ? const Color(0xFFFFB74D) : Colors.white38,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  tr.t(Cle.ticketsRestants, [stock, DonneesParcmetre.stockMax]),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: stockFaible
+                        ? const Color(0xFFFFB74D)
+                        : Colors.white54,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
